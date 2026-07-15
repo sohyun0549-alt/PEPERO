@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>빼빼로 이퀄라이저 — 11초를 선물하세요</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --red:#E3000F;
+    --red-deep:#B4000C;
+    --choco:#3A2214;
+    --biscuit:#F5E7C8;
+    --berry:#F2A3BC;
+    --berry-light:#F8C9D8;
+    --almond:#9C6B38;
+    --white:#FFFFFF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--red);
+    color:var(--white);
+    font-family:'Noto Sans KR',sans-serif;
+    min-height:100vh;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:0 20px 60px;}
+  header{padding:44px 0 6px;text-align:center;}
+  .eyebrow{font-size:12px;letter-spacing:0.35em;opacity:0.85;font-weight:500;}
+  h1{
+    font-family:'Black Han Sans',sans-serif;
+    font-size:clamp(34px,8vw,52px);
+    line-height:1.15;margin-top:10px;
+    text-shadow:0 3px 0 var(--red-deep);
+  }
+  .tagline{margin-top:10px;font-size:15px;opacity:0.92;line-height:1.6;}
+
+  .step{
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.22);
+    border-radius:20px;
+    padding:22px 20px;
+    margin-top:18px;
+    display:none;
+  }
+  .step.on{display:block;}
+  .step-label{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;font-weight:700;letter-spacing:0.08em;
+    background:var(--white);color:var(--red);
+    padding:5px 14px;border-radius:999px;margin-bottom:14px;
+  }
+  .step h2{font-size:19px;font-weight:700;margin-bottom:6px;}
+  .step .desc{font-size:13.5px;opacity:0.8;line-height:1.6;margin-bottom:14px;}
+
+  input[type="text"], textarea{
+    width:100%;
+    font-family:'Noto Sans KR',sans-serif;
+    font-size:15px;
+    padding:13px 16px;
+    border-radius:12px;
+    border:1.5px solid rgba(255,255,255,0.4);
+    background:rgba(0,0,0,0.18);
+    color:var(--white);
+    outline:none;
+  }
+  input::placeholder, textarea::placeholder{color:rgba(255,255,255,0.5);}
+  input:focus, textarea:focus{border-color:var(--white);}
+  textarea{resize:none;height:76px;line-height:1.6;}
+
+  button{
+    font-family:'Noto Sans KR',sans-serif;
+    font-size:15px;font-weight:700;
+    border:none;border-radius:999px;
+    padding:13px 24px;cursor:pointer;
+    transition:transform .12s, background .2s, opacity .2s;
+    user-select:none;
+  }
+  button:active{transform:scale(0.96);}
+  button:disabled{opacity:0.4;cursor:default;}
+  .primary{background:var(--white);color:var(--red);}
+  .primary:hover:not(:disabled){background:#ffecec;}
+  .ghost{
+    background:rgba(255,255,255,0.14);color:var(--white);
+    border:1.5px solid rgba(255,255,255,0.55);
+  }
+  .ghost:hover{background:rgba(255,255,255,0.24);}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
+  .row.center{justify-content:center;}
+
+  .player-shell{
+    border-radius:14px;overflow:hidden;
+    background:#000;aspect-ratio:16/9;margin-bottom:14px;
+  }
+  .player-shell iframe{width:100%;height:100%;border:0;display:block;}
+
+  .time-row{
+    display:flex;gap:10px;align-items:center;margin-top:4px;
+  }
+  .time-row input{
+    width:110px;text-align:center;font-weight:700;font-size:17px;
+    padding:11px 10px;
+  }
+  .time-row .tilde{font-size:15px;opacity:0.8;}
+  .time-row .endtime{
+    font-size:17px;font-weight:700;
+    background:rgba(0,0,0,0.22);padding:11px 18px;border-radius:12px;
+  }
+  .time-hint{font-size:12.5px;opacity:0.65;margin-top:8px;line-height:1.6;}
+
+  canvas.eq{width:100%;display:block;}
+  .eq-shell{
+    background:rgba(0,0,0,0.14);
+    border-radius:14px;padding:8px 6px 0;margin-top:14px;
+  }
+
+  .flavors{
+    display:flex;gap:6px;
+    background:rgba(0,0,0,0.18);
+    padding:6px;border-radius:999px;
+    justify-content:center;width:fit-content;margin:0 auto 14px;
+  }
+  .flavor{
+    font-size:14px;font-weight:500;padding:9px 16px;
+    background:transparent;color:rgba(255,255,255,0.75);
+    border-radius:999px;
+  }
+  .flavor.active{background:var(--white);color:var(--red);font-weight:700;}
+  .field-label{font-size:13px;font-weight:700;opacity:0.9;margin:14px 0 7px;}
+  .char-count{font-size:12px;opacity:0.6;text-align:right;margin-top:5px;}
+
+  .card{
+    background:var(--white);color:var(--choco);
+    border-radius:20px;padding:24px 22px;text-align:center;
+  }
+  .card .from{font-size:13px;color:#999;letter-spacing:0.06em;}
+  .card .song{font-size:16px;font-weight:700;margin:6px 0 2px;color:var(--red);}
+  .card .segline{font-size:12.5px;color:#aaa;margin-bottom:12px;}
+  .card canvas{width:100%;display:block;}
+  .qr-zone{
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+    margin-top:16px;padding-top:16px;border-top:1.5px dashed #eee;
+  }
+  .qr-zone .qr{background:#fff;padding:8px;border-radius:12px;}
+  .qr-zone p{font-size:12.5px;color:#999;line-height:1.6;}
+  .linkbox{
+    width:100%;font-size:12px;color:#888;background:#f6f6f6;
+    border:none;border-radius:10px;padding:10px 12px;
+    font-family:monospace;
+  }
+
+  #gift{
+    position:fixed;inset:0;background:var(--red);
+    display:none;flex-direction:column;align-items:center;
+    padding:40px 24px;z-index:50;overflow-y:auto;
+  }
+  #gift.on{display:flex;}
+  .gift-inner{max-width:520px;width:100%;text-align:center;margin:auto;}
+  .gift-eyebrow{font-size:12px;letter-spacing:0.3em;opacity:0.8;}
+  .gift-title{
+    font-family:'Black Han Sans',sans-serif;
+    font-size:clamp(30px,7vw,44px);line-height:1.2;
+    margin:10px 0 6px;text-shadow:0 3px 0 var(--red-deep);
+  }
+  .gift-sub{font-size:14.5px;opacity:0.9;margin-bottom:18px;line-height:1.6;}
+  .gift-player{
+    border-radius:12px;overflow:hidden;background:#000;
+    aspect-ratio:16/9;max-width:320px;margin:12px auto 4px;
+    display:none;
+  }
+  .gift-player.show{display:block;}
+  .gift-player iframe{width:100%;height:100%;border:0;display:block;}
+  .countdown{
+    font-family:'Black Han Sans',sans-serif;
+    font-size:30px;margin-top:6px;min-height:40px;
+  }
+  .gift-msg{
+    background:var(--white);color:var(--choco);
+    border-radius:18px;padding:22px 20px;margin-top:16px;
+    font-size:17px;font-weight:500;line-height:1.7;
+    opacity:0;transform:translateY(14px);
+    transition:opacity .7s, transform .7s;
+    display:none;
+  }
+  .gift-msg.reveal{opacity:1;transform:translateY(0);display:block;}
+  .gift-msg .who{font-size:13px;color:var(--red);font-weight:700;margin-top:10px;}
+  .gift-close{margin-top:18px;}
+
+  footer{text-align:center;padding:34px 20px 26px;font-size:12px;letter-spacing:0.12em;opacity:0.55;}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="sender">
+  <header>
+    <p class="eyebrow">PEPERO EQUALIZER</p>
+    <h1>가장 좋아하는 11초를<br>빼빼로에 담아 보내세요</h1>
+    <p class="tagline">유튜브에서 노래를 고르고, 최고의 11초를 선택하면<br>그 소리가 빼빼로 파형이 되어 친구에게 전해집니다.</p>
+  </header>
+
+  <section class="step on" id="step1">
+    <span class="step-label">STEP 1</span>
+    <h2>노래 고르기</h2>
+    <p class="desc">친구에게 들려주고 싶은 노래의 유튜브 링크를 붙여넣으세요.</p>
+    <input type="text" id="ytUrl" placeholder="https://www.youtube.com/watch?v=...">
+    <p class="field-label">곡 제목 (카드에 표시돼요)</p>
+    <input type="text" id="songTitle" placeholder="예: 좋아하는 그 노래 — 가수 이름" maxlength="40">
+    <div class="row">
+      <button class="primary" id="loadBtn">노래 불러오기</button>
+    </div>
+  </section>
+
+  <section class="step" id="step2">
+    <span class="step-label">STEP 2</span>
+    <h2>최고의 11초 고르기</h2>
+    <p class="desc">영상을 들어보고, 친구에게 들려주고 싶은 구간의 시작 시간을 적어주세요.</p>
+    <div class="player-shell" id="pickShell"><iframe id="pickFrame" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>
+    <div id="fileNotice" style="display:none;background:rgba(0,0,0,0.2);border-radius:14px;padding:16px 18px;margin-bottom:14px;font-size:13.5px;line-height:1.7;">
+      🎧 파일을 직접 연 상태라 영상은 <b>새 탭</b>에서 재생돼요.<br>
+      아래 버튼으로 노래를 들어보고, 마음에 드는 구간의 시간을 적어주세요.
+      <div class="row"><button class="ghost" id="openYtBtn" style="font-size:13.5px;padding:10px 18px;">유튜브에서 노래 듣기 ↗</button></div>
+    </div>
+    <div class="time-row">
+      <input type="text" id="startTime" placeholder="0:52" value="0:30">
+      <span class="tilde">부터</span>
+      <span class="endtime" id="endTime">0:41</span>
+      <span class="tilde">까지, 딱 11초</span>
+    </div>
+    <p class="time-hint">분:초 형식으로 적으면 돼요 (예: 1:24). 미리듣기를 누르면 그 구간부터 재생되고, 이 11초만의 빼빼로 파형이 만들어집니다.</p>
+    <div class="eq-shell"><canvas class="eq" id="eqSender" height="150"></canvas></div>
+    <div class="row center">
+      <button class="primary" id="previewBtn">▶ 이 11초 미리듣기</button>
+      <button class="ghost" id="confirmSegBtn" disabled>이 구간으로 할게요</button>
+    </div>
+    <p class="mic-status" style="text-align:center;font-size:12.5px;opacity:0.75;margin-top:10px;min-height:18px;"></p>
+  </section>
+
+  <section class="step" id="step3">
+    <span class="step-label">STEP 3</span>
+    <h2>맛 고르고, 한마디 남기기</h2>
+    <p class="desc">파형에 입힐 빼빼로 맛을 고르고 짧은 메시지를 적어주세요.</p>
+    <div class="flavors" role="group" aria-label="빼빼로 맛 선택">
+      <button class="flavor active" data-f="choco">초코</button>
+      <button class="flavor" data-f="berry">딸기</button>
+      <button class="flavor" data-f="almond">아몬드</button>
+      <button class="flavor" data-f="nude">누드</button>
+    </div>
+    <div class="eq-shell"><canvas class="eq" id="eqFlavor" height="130"></canvas></div>
+    <p class="field-label">보내는 사람</p>
+    <input type="text" id="senderName" placeholder="이름 또는 닉네임" maxlength="12">
+    <p class="field-label">메시지</p>
+    <textarea id="message" placeholder="이 노래 들으면 네 생각나." maxlength="60"></textarea>
+    <p class="char-count"><span id="msgCount">0</span>/60</p>
+    <div class="row center">
+      <button class="primary" id="makeBtn">빼빼로 파형 카드 만들기</button>
+    </div>
+  </section>
+
+  <section class="step" id="step4">
+    <span class="step-label">완성</span>
+    <h2>11초가 빼빼로가 되었어요</h2>
+    <p class="desc">이 QR이 실제 빼빼로 패키지 슬리브에 인쇄됩니다. 친구가 스캔하면 당신이 고른 11초부터 노래가 재생돼요.</p>
+    <div class="card">
+      <p class="from" id="cardFrom">FROM. —</p>
+      <p class="song" id="cardSong">—</p>
+      <p class="segline" id="cardSeg">—</p>
+      <canvas id="cardWave" height="140"></canvas>
+      <div class="qr-zone">
+        <div class="qr" id="qrBox"></div>
+        <p>패키지의 QR을 스캔하면<br>선물이 재생됩니다</p>
+        <input class="linkbox" id="giftLink" readonly>
+      </div>
+    </div>
+    <div class="row center">
+      <button class="primary" id="openGiftBtn">받는 사람 화면 미리보기</button>
+      <button class="ghost" id="copyBtn">링크 복사</button>
+      <button class="ghost" id="restartBtn">처음부터 다시</button>
+    </div>
+  </section>
+
+  <footer>PEPERO DAY 11.11 — 11초를 나누면, 마음이 재생됩니다</footer>
+</div>
+
+<div id="gift">
+  <div class="gift-inner">
+    <p class="gift-eyebrow">A GIFT FOR YOU</p>
+    <p class="gift-title" id="giftTitle">누군가 11초를 보냈어요</p>
+    <p class="gift-sub" id="giftSub">빼빼로를 탭하면 노래가 시작됩니다</p>
+    <div class="eq-shell" style="cursor:pointer;" id="giftEqShell">
+      <canvas class="eq" id="eqGift" height="180"></canvas>
+    </div>
+    <p class="countdown" id="countdown"></p>
+    <p class="mic-status" style="font-size:12.5px;opacity:0.75;min-height:18px;"></p>
+    <div class="gift-player" id="giftPlayerShell">
+      <iframe id="giftFrame" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+    <div class="gift-msg" id="giftMsg">
+      <span id="giftMsgText"></span>
+      <p class="who" id="giftWho"></p>
+    </div>
+    <div class="row center gift-close">
+      <button class="ghost" id="replayBtn" style="display:none;">↺ 한 번 더 듣기</button>
+      <button class="ghost" id="closeGiftBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SEG_LEN = 11;
+const N_BARS = 32;
+const FILE_MODE = location.protocol === 'file:';
+const FLAVORS = { choco:'#3A2214', berry:'#F2A3BC', almond:'#9C6B38', nude:null };
+const DOTS = { almond:'#F5E7C8', berry:'#F8C9D8' };
+const BISCUIT = '#F5E7C8';
+
+let videoId = null;
+let segStart = 30, flavor = 'choco';
+let baseWave = [];
+let playing = false;
+let playTimer = null, cdTimer = null;
+let previewed = false;
+
+function fmt(s){
+  s = Math.max(0, Math.round(s));
+  return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+}
+function parseTime(str){
+  str = (str || '').trim();
+  if(!str) return null;
+  if(str.includes(':')){
+    const p = str.split(':').map(x => parseInt(x, 10));
+    if(p.some(isNaN)) return null;
+    return p.length === 2 ? p[0]*60 + p[1] : p[0]*3600 + p[1]*60 + p[2];
+  }
+  const n = parseInt(str, 10);
+  return isNaN(n) ? null : n;
+}
+function hashStr(str){
+  let h = 2166136261;
+  for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function makeWave(vid, start){
+  const rnd = mulberry32(hashStr(vid + '@' + start));
+  const w = [];
+  let prev = 0.5;
+  for(let i=0;i<N_BARS;i++){
+    let v = prev * 0.45 + rnd() * 0.55;
+    if(rnd() < 0.22) v = 0.75 + rnd() * 0.25;
+    if(rnd() < 0.15) v = 0.18 + rnd() * 0.15;
+    v = Math.min(1, Math.max(0.14, v));
+    w.push(v); prev = v;
+  }
+  return w;
+}
+function extractId(url){
+  const m = url.match(/(?:youtube\.com\/(?:watch\?.*v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : (url.match(/^[A-Za-z0-9_-]{11}$/) ? url : null);
+}
+function embedUrl(id, opts){
+  opts = opts || {};
+  let u = 'https://www.youtube.com/embed/' + id + '?rel=0&playsinline=1';
+  if(opts.start != null) u += '&start=' + Math.floor(opts.start);
+  if(opts.autoplay) u += '&autoplay=1';
+  if(opts.controls === 0) u += '&controls=0';
+  return u;
+}
+function stopPlayback(){
+  playing = false;
+  if(playTimer){ clearTimeout(playTimer); playTimer = null; }
+  if(cdTimer){ clearInterval(cdTimer); cdTimer = null; }
+}
+
+document.getElementById('loadBtn').addEventListener('click', () => {
+  const id = extractId(document.getElementById('ytUrl').value.trim());
+  if(!id){ alert('유튜브 링크를 확인해주세요.'); return; }
+  videoId = id;
+  if(FILE_MODE){
+    document.getElementById('pickShell').style.display = 'none';
+    document.getElementById('fileNotice').style.display = 'block';
+  } else {
+    document.getElementById('pickFrame').src = embedUrl(id, {});
+  }
+  refreshSegment();
+  document.getElementById('step2').classList.add('on');
+  document.getElementById('step2').scrollIntoView({behavior:'smooth'});
+});
+
+function refreshSegment(){
+  const t = parseTime(document.getElementById('startTime').value);
+  if(t == null) return false;
+  segStart = t;
+  document.getElementById('endTime').textContent = fmt(segStart + SEG_LEN);
+  baseWave = makeWave(videoId || 'demo', segStart);
+  previewed = false;
+  document.getElementById('confirmSegBtn').disabled = true;
+  return true;
+}
+document.getElementById('startTime').addEventListener('input', refreshSegment);
+
+document.getElementById('openYtBtn').addEventListener('click', () => {
+  if(!videoId) return;
+  window.open('https://youtu.be/' + videoId, '_blank');
+});
+
+document.getElementById('previewBtn').addEventListener('click', () => {
+  if(!videoId){ alert('먼저 노래를 불러와주세요.'); return; }
+  if(!refreshSegment()){ alert('시작 시간을 분:초 형식으로 적어주세요. (예: 1:24)'); return; }
+  initMic();
+  stopPlayback();
+  if(FILE_MODE){
+    window.open('https://youtu.be/' + videoId + '?t=' + Math.floor(segStart), '_blank');
+    playing = true;
+    playTimer = setTimeout(() => { playing = false; }, SEG_LEN * 1000 + 600);
+  } else {
+    const frame = document.getElementById('pickFrame');
+    frame.src = embedUrl(videoId, { start: segStart, autoplay: 1 });
+    playing = true;
+    playTimer = setTimeout(() => {
+      frame.src = embedUrl(videoId, { start: segStart });
+      playing = false;
+    }, SEG_LEN * 1000 + 600);
+  }
+  previewed = true;
+  document.getElementById('confirmSegBtn').disabled = false;
+});
+
+document.getElementById('confirmSegBtn').addEventListener('click', () => {
+  stopPlayback();
+  if(!FILE_MODE) document.getElementById('pickFrame').src = embedUrl(videoId, { start: segStart });
+  document.getElementById('step3').classList.add('on');
+  document.getElementById('step3').scrollIntoView({behavior:'smooth'});
+});
+
+document.querySelectorAll('.flavor').forEach(b => {
+  b.addEventListener('click', () => {
+    flavor = b.dataset.f;
+    document.querySelectorAll('.flavor').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+  });
+});
+document.getElementById('message').addEventListener('input', function(){
+  document.getElementById('msgCount').textContent = this.value.length;
+});
+
+function encodeGift(){
+  const data = {
+    v: videoId, s: segStart, f: flavor,
+    t: document.getElementById('songTitle').value.trim(),
+    n: document.getElementById('senderName').value.trim() || '친구',
+    m: document.getElementById('message').value.trim() || '11월 11일, 네 생각이 나서.'
+  };
+  return encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(data)))));
+}
+function decodeGift(hash){
+  try{
+    return JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(hash)))));
+  }catch(e){ return null; }
+}
+
+document.getElementById('makeBtn').addEventListener('click', () => {
+  if(!videoId){ alert('먼저 노래와 구간을 골라주세요.'); return; }
+  const name = document.getElementById('senderName').value.trim() || '친구';
+  const title = document.getElementById('songTitle').value.trim() || 'My song';
+  document.getElementById('cardFrom').textContent = 'FROM. ' + name;
+  document.getElementById('cardSong').textContent = '♪ ' + title;
+  document.getElementById('cardSeg').textContent = '베스트 11초 · ' + fmt(segStart) + ' – ' + fmt(segStart + SEG_LEN);
+  drawStatic(document.getElementById('cardWave'), baseWave, flavor);
+
+  const url = location.href.split('#')[0] + '#g=' + encodeGift();
+  document.getElementById('giftLink').value = url;
+  const box = document.getElementById('qrBox');
+  box.innerHTML = '';
+  new QRCode(box, { text:url, width:128, height:128, colorDark:'#3A2214', colorLight:'#ffffff' });
+
+  document.getElementById('step4').classList.add('on');
+  document.getElementById('step4').scrollIntoView({behavior:'smooth'});
+});
+
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const el = document.getElementById('giftLink');
+  el.select();
+  if(navigator.clipboard){ navigator.clipboard.writeText(el.value); }
+  else{ document.execCommand('copy'); }
+  document.getElementById('copyBtn').textContent = '복사됐어요!';
+  setTimeout(() => document.getElementById('copyBtn').textContent = '링크 복사', 1600);
+});
+document.getElementById('restartBtn').addEventListener('click', () => location.href = location.href.split('#')[0]);
+
+let giftData = null, giftPlayed = false;
+
+let audioCtx = null, micAnalyser = null, micReady = false, micAsked = false;
+const fftSmooth = new Array(N_BARS).fill(0);
+function initMic(){
+  if(micReady || micAsked) return;
+  micAsked = true;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false } })
+    .then(stream => {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      micAnalyser = audioCtx.createAnalyser();
+      micAnalyser.fftSize = 256;
+      micAnalyser.smoothingTimeConstant = 0.75;
+      audioCtx.createMediaStreamSource(stream).connect(micAnalyser);
+      micReady = true;
+      document.querySelectorAll('.mic-status').forEach(el => el.textContent = '🎤 실제 소리에 반응 중');
+    })
+    .catch(() => {
+      document.querySelectorAll('.mic-status').forEach(el => el.textContent = '');
+    });
+}
+function micLevels(){
+  const data = new Uint8Array(micAnalyser.frequencyBinCount);
+  micAnalyser.getByteFrequencyData(data);
+  const usable = Math.floor(data.length * 0.72);
+  const out = new Array(N_BARS);
+  for(let i=0;i<N_BARS;i++){
+    const lo = Math.floor(Math.pow(i/N_BARS, 1.4) * usable);
+    const hi = Math.max(lo+1, Math.floor(Math.pow((i+1)/N_BARS, 1.4) * usable));
+    let sum = 0;
+    for(let j=lo;j<hi;j++) sum += data[j];
+    const raw = Math.min(1, (sum/(hi-lo))/255 * 1.9);
+    fftSmooth[i] += (raw - fftSmooth[i]) * 0.35;
+    out[i] = Math.max(0.08, fftSmooth[i]);
+  }
+  return out;
+}
+function openGift(data){
+  if(!data || !data.v){ alert('선물 데이터를 읽을 수 없어요.'); return; }
+  giftData = data;
+  document.getElementById('gift').classList.add('on');
+  document.getElementById('giftTitle').textContent = data.n + '님이 11초를 보냈어요';
+  document.getElementById('giftSub').textContent = '빼빼로를 탭하면 ' + (data.t ? '「' + data.t + '」' : '노래') + '가 시작됩니다';
+  document.getElementById('giftMsg').classList.remove('reveal');
+  document.getElementById('giftPlayerShell').classList.remove('show');
+  document.getElementById('giftFrame').src = '';
+  document.getElementById('replayBtn').style.display = 'none';
+  document.getElementById('countdown').textContent = '';
+  giftPlayed = false;
+  flavor = data.f || 'choco';
+  baseWave = makeWave(data.v, data.s);
+}
+document.getElementById('openGiftBtn').addEventListener('click', () => {
+  openGift(decodeGift(document.getElementById('giftLink').value.split('#g=')[1]));
+});
+document.getElementById('closeGiftBtn').addEventListener('click', () => {
+  document.getElementById('gift').classList.remove('on');
+  document.getElementById('giftFrame').src = '';
+  stopPlayback();
+});
+
+function playGift(){
+  if(!giftData || playing) return;
+  initMic();
+  stopPlayback();
+  const shell = document.getElementById('giftPlayerShell');
+  const frame = document.getElementById('giftFrame');
+  if(FILE_MODE){
+    window.open('https://youtu.be/' + giftData.v + '?t=' + Math.floor(giftData.s), '_blank');
+  } else {
+    shell.classList.add('show');
+    frame.src = embedUrl(giftData.v, { start: giftData.s, autoplay: 1 });
+  }
+  playing = true;
+  const endAt = Date.now() + SEG_LEN * 1000 + 600;
+  cdTimer = setInterval(() => {
+    const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000) - 1);
+    document.getElementById('countdown').textContent = left > 0 ? left + '초' : '';
+  }, 200);
+  playTimer = setTimeout(() => {
+    frame.src = '';
+    shell.classList.remove('show');
+    stopPlayback();
+    document.getElementById('countdown').textContent = '';
+    const msg = document.getElementById('giftMsg');
+    document.getElementById('giftMsgText').textContent = '"' + giftData.m + '"';
+    document.getElementById('giftWho').textContent = '— ' + giftData.n;
+    msg.classList.add('reveal');
+    document.getElementById('replayBtn').style.display = '';
+    giftPlayed = true;
+  }, SEG_LEN * 1000 + 600);
+}
+document.getElementById('giftEqShell').addEventListener('click', playGift);
+document.getElementById('replayBtn').addEventListener('click', () => {
+  document.getElementById('giftMsg').classList.remove('reveal');
+  playGift();
+});
+
+if(location.hash.startsWith('#g=')){
+  const data = decodeGift(location.hash.slice(3));
+  if(data && data.v){
+    document.getElementById('sender').style.display = 'none';
+    openGift(data);
+  }
+}
+
+function drawBars(cv, levels, flav){
+  const ctx = cv.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if(!W || !H) return;
+  if(cv.width !== Math.round(W*dpr)){ cv.width = W*dpr; cv.height = H*dpr; }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  const gap = W / N_BARS;
+  const barW = Math.min(15, gap*0.46);
+  const base = H - 10;
+  const maxH = H - 26;
+  for(let i=0;i<N_BARS;i++){
+    const h = Math.max(10, levels[i]*maxH);
+    const x = gap*i + gap/2 - barW/2;
+    const y = base - h;
+    ctx.fillStyle = BISCUIT;
+    rr(ctx, x, y, barW, h, barW/2);
+    const col = FLAVORS[flav];
+    if(col){
+      const dip = Math.min(h*0.55, h-6);
+      if(dip > 4){
+        ctx.fillStyle = col;
+        rr(ctx, x-1.2, y-1.2, barW+2.4, dip, barW/2+1.2);
+        const dc = DOTS[flav];
+        if(dc){
+          ctx.fillStyle = dc;
+          const dots = Math.floor(dip/12);
+          for(let d=0;d<dots;d++){
+            ctx.beginPath();
+            ctx.arc(x+3+((i*7+d*13)%(barW-4)), y+5+d*12, flav==='almond'?1.8:1.4, 0, Math.PI*2);
+            ctx.fill();
+          }
+        }
+      }
+    }
+  }
+}
+function rr(ctx,x,y,w,h,r){
+  r = Math.min(r, h/2, w/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath(); ctx.fill();
+}
+function drawStatic(cv, wave, flav){
+  requestAnimationFrame(() => drawBars(cv, wave, flav));
+}
+
+const phases = Array.from({length:N_BARS},()=>Math.random()*Math.PI*2);
+function animLevels(t){
+  if(playing && micReady && micAnalyser){
+    if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return micLevels();
+  }
+  const out = new Array(N_BARS);
+  for(let i=0;i<N_BARS;i++){
+    const b = baseWave[i] || 0.3;
+    if(playing){
+      const s = Math.sin(t/1000*(2.2+b*3)+phases[i])*0.5+0.5;
+      const s2 = Math.sin(t/1000*6.5+phases[i]*2)*0.5+0.5;
+      out[i] = Math.min(1, b*(0.55 + s*0.4 + s2*0.15));
+    } else {
+      const idle = Math.sin(t/1400+phases[i])*0.5+0.5;
+      out[i] = 0.1 + idle*0.08 + b*0.12;
+    }
+  }
+  return out;
+}
+function loop(t){
+  if(!baseWave.length) baseWave = makeWave('idle', 0);
+  const levels = animLevels(t);
+  if(document.getElementById('step2').classList.contains('on'))
+    drawBars(document.getElementById('eqSender'), levels, flavor);
+  if(document.getElementById('step3').classList.contains('on'))
+    drawBars(document.getElementById('eqFlavor'), playing ? levels : baseWave, flavor);
+  if(document.getElementById('gift').classList.contains('on'))
+    drawBars(document.getElementById('eqGift'), giftPlayed && !playing ? baseWave : levels, flavor);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
